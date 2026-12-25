@@ -1,0 +1,131 @@
+name: Build GoldenNugget 简体中文 (Windows)
+
+# Standalone translation-patch project. Give it an upstream tag/branch/sha and
+# it clones GoldensHQ/GoldenNugget, applies our Chinese catalog + code patches,
+# compiles the .qm/.rcc, and builds a Windows bundle. Nothing is published here;
+# the artifact is downloaded for testing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: "Upstream tag/branch/sha to build (e.g. 10.2b1)"
+        required: true
+        default: "10.2b1"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout patch project (this repo)
+        uses: actions/checkout@v4
+
+      - name: Checkout upstream GoldenNugget
+        uses: actions/checkout@v4
+        with:
+          repository: GoldensHQ/GoldenNugget
+          ref: ${{ inputs.upstream_ref }}
+          path: app
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Apply main-repo code patch (dock.py / dock.qml / resources.qrc)
+        working-directory: app
+        run: git apply --verbose ../patches/main-repo.patch
+
+      - name: Wrap awesomeui hardcoded labels (build-time, idempotent)
+        shell: bash
+        run: python tools/awesomeui_wrap.py app/awesomeui/liquid
+
+      - name: Install translation toolchain (PySide6 tools)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "PySide6-Essentials==6.8.*"
+
+      - name: Compile Chinese catalog + regenerate resources
+        shell: bash
+        run: |
+          cp translations/GoldenNuggetUI_zh_CN.ts app/src/qt/translations/
+          PYDIR="$(python -c 'import PySide6,os;print(os.path.dirname(PySide6.__file__))')/scripts"
+          "$PYDIR/pyside6-lrelease.exe" app/src/qt/translations/GoldenNuggetUI_zh_CN.ts -qm app/src/qt/translations/GoldenNuggetUI_zh_CN.qm
+          ( cd app/src/qt && "$PYDIR/pyside6-rcc.exe" --binary --compress-algo zlib resources.qrc -o resources.rcc )
+
+      - name: Setup Python via uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          cache-dependency-glob: app/requirements*.txt
+
+      - name: Install app dependencies
+        working-directory: app
+        run: |
+          uv venv .build-env --python 3.15
+          uv pip install --python .build-env/Scripts/python.exe -U pip setuptools wheel
+          uv pip install --python .build-env/Scripts/python.exe -r requirements.txt
+
+      - name: Setup MSYS2 UCRT64 toolchain
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-libplist
+            mingw-w64-ucrt-x86_64-libusbmuxd
+            mingw-w64-ucrt-x86_64-libimobiledevice-glue
+            mingw-w64-ucrt-x86_64-openssl
+            mingw-w64-ucrt-x86_64-curl
+            autoconf automake libtool make pkgconf tar bzip2
+
+      - name: Resolve simpleidevice commit
+        id: sid
+        shell: bash
+        working-directory: app
+        run: echo "sha=$(git rev-parse HEAD:src/simpleidevice)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        id: sid-cache
+        with:
+          path: app/idevice
+          key: simpleidevice-windows-ucrt64-${{ steps.sid.outputs.sha }}-${{ hashFiles('app/tools/build_simpleidevice_msys2.sh') }}
+
+      - name: Build simpleidevice engine (MSYS2 UCRT64)
+        env:
+          GOLDENNUGGET_FORCE_SIMPLEIDEVICE_BUILD: "1"
+        shell: msys2 {0}
+        working-directory: app
+        run: bash tools/build_simpleidevice_msys2.sh
+
+      - name: Verify simpleidevice engine loads
+        shell: pwsh
+        working-directory: app
+        run: |
+          $main = Get-ChildItem idevice -Filter 'libimobiledevice-1.0*.dll' | Select-Object -First 1
+          if (-not $main) { Write-Host "::error::simpleidevice engine DLL missing"; exit 1 }
+          $env:SIMPLEIDEVICE_LIBRARY = $main.FullName
+          $plist = Get-ChildItem idevice -Filter 'libplist-*.dll' | Select-Object -First 1
+          if (-not $plist) { Write-Host "::error::shared libplist DLL missing"; exit 1 }
+          $env:SIMPLEIDEVICE_PLIST_LIBRARY = $plist.FullName
+          $env:PYTHONPATH = (Resolve-Path 'src\simpleidevice\python').Path
+          .build-env\Scripts\python.exe -c "import os,sys; os.add_dll_directory(os.path.dirname(os.environ['SIMPLEIDEVICE_LIBRARY'])); sys.path=[p for p in sys.path if p not in ('','.','','.')]; from simpleidevice._api import lib; lib().sid_backup2_run; from simpleidevice._library import library_path; print('engine OK:', library_path())"
+
+      - name: Build Windows bundle
+        working-directory: app
+        run: .build-env\Scripts\python.exe compile.py
+
+      - name: Verify Chinese catalog bundled on disk
+        shell: pwsh
+        working-directory: app
+        run: |
+          $qm = Get-ChildItem dist/GoldenNugget -Recurse -Filter 'GoldenNuggetUI_zh_CN.qm' | Select-Object -First 1
+          if (-not $qm) { Write-Host "::error::zh_CN catalog not bundled"; exit 1 }
+          Write-Host "Chinese catalog bundled at $($qm.FullName)"
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoldenNugget_Windows_zh-CN
+          path: app/dist/GoldenNugget
+          if-no-files-found: error

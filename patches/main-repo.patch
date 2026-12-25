@@ -1,0 +1,145 @@
+diff --git a/src/gui/dock.py b/src/gui/dock.py
+index 35cb66b9..45e0ee55 100644
+--- a/src/gui/dock.py
++++ b/src/gui/dock.py
+@@ -10,7 +10,7 @@ from __future__ import annotations
+ import json
+ from pathlib import Path
+ 
+-from PySide6.QtCore import QPointF, QRect, Slot
++from PySide6.QtCore import QCoreApplication, QPointF, QRect, Slot
+ from PySide6.QtQuick import QQuickItem
+ 
+ from src.gui.credits import TELEGRAM_LABEL, TELEGRAM_URL
+@@ -19,6 +19,11 @@ from src.gui.qml_support import QmlPage
+ from src.gui.theme import ColorThemeManager
+ from src.gui.theme.theme_manager import connect_visible_theme
+ 
++
++def _tr(text: str) -> str:
++    return QCoreApplication.translate("Nugget", text)
++
++
+ #: The plug the device entry shows (same artwork the floating pill used).
+ DEVICE_ICON = str(Path(__file__).resolve().parent / 'liquid' / 'assets' / 'usb.svg')
+ 
+@@ -70,7 +75,7 @@ class DockController(QmlPage):
+         self.popup = _PopupProxy(self)
+         self.item.setProperty("backdrop", window.ios_pages.container_item())
+         self.item.setProperty("deviceIcon", DEVICE_ICON)
+-        self.item.setProperty("deviceLabel", self._device_label)
++        self.item.setProperty("deviceLabel", _tr(self._device_label))
+         self.item.setProperty("deviceConnected", self._device_connected)
+         self.item.navigateRequested.connect(self.navigate)
+         self.item.presetsRequested.connect(self.open_presets)
+@@ -98,7 +103,7 @@ class DockController(QmlPage):
+                 continue
+             items.append({
+                 "key": key,
+-                "label": name,
++                "label": _tr(name),
+                 "icon": self._entry_icon(key),
+                 "page": page,
+                 "selected": page == index,
+@@ -131,7 +136,7 @@ class DockController(QmlPage):
+             return
+         self._device_label = label
+         self._device_connected = connected
+-        self.item.setProperty("deviceLabel", label)
++        self.item.setProperty("deviceLabel", _tr(label))
+         self.item.setProperty("deviceConnected", connected)
+ 
+     def toggle_device_drawer(self) -> None:
+@@ -225,12 +230,12 @@ class DockController(QmlPage):
+             if key in self.order:
+                 continue
+             items.append({
+-                "label": name,
++                "label": _tr(name),
+                 "icon": self._entry_icon(key),
+                 "prefix": "",
+                 "action": ("navigate", key),
+             })
+-        self._show_popup('More', items)
++        self._show_popup(_tr('More'), items)
+ 
+     def open_presets(self) -> None:
+         if self._popup_visible and self._panel == 'presets':
+@@ -246,7 +251,7 @@ class DockController(QmlPage):
+         items = []
+         if not names:
+             items.append({
+-                "label": "Save a preset to keep a configuration here.",
++                "label": _tr("Save a preset to keep a configuration here."),
+                 "icon": "", "prefix": "", "action": None,
+             })
+         for name in names:
+@@ -257,10 +262,10 @@ class DockController(QmlPage):
+                 "action": ("preset", name),
+             })
+         items.append({
+-            "label": "Manage all presets →",
++            "label": _tr("Manage all presets →"),
+             "icon": "", "prefix": "", "action": ("manage", None),
+         })
+-        self._show_popup('Your presets', items)
++        self._show_popup(_tr('Your presets'), items)
+ 
+     @Slot(int)
+     def _activate_popup_entry(self, index: int) -> None:
+diff --git a/src/gui/qml/dock.qml b/src/gui/qml/dock.qml
+index 615cb8cc..5b6baed5 100644
+--- a/src/gui/qml/dock.qml
++++ b/src/gui/qml/dock.qml
+@@ -18,7 +18,7 @@ Item {
+     property rect dockGeometry: Qt.rect(dock.x, dock.y, dock.width, dock.height)
+     property Item backdrop: null
+     // Device entry: the first dock item, opening the device drawer.
+-    property string deviceLabel: "Connect device"
++    property string deviceLabel: qsTr("Connect device")
+     property string deviceIcon: ""
+     property bool deviceConnected: false
+ 
+@@ -217,13 +217,13 @@ Item {
+             }
+ 
+             UtilityEntry {
+-                label: "More"
++                label: qsTr("More")
+                 iconPath: ":/icon/globe.svg"
+                 onActivated: root.moreRequested()
+             }
+ 
+             UtilityEntry {
+-                label: "Settings"
++                label: qsTr("Settings")
+                 iconPath: ":/icon/gear.svg"
+                 onActivated: root.settingsRequested()
+             }
+@@ -243,13 +243,13 @@ Item {
+             }
+ 
+             UtilityEntry {
+-                label: "More"
++                label: qsTr("More")
+                 iconPath: ":/icon/globe.svg"
+                 onActivated: root.moreRequested()
+             }
+ 
+             UtilityEntry {
+-                label: "Settings"
++                label: qsTr("Settings")
+                 iconPath: ":/icon/gear.svg"
+                 onActivated: root.settingsRequested()
+             }
+diff --git a/src/qt/resources.qrc b/src/qt/resources.qrc
+index 31e72c46..92acdb3b 100755
+--- a/src/qt/resources.qrc
++++ b/src/qt/resources.qrc
+@@ -111,5 +111,6 @@
+     </qresource>
+     <qresource prefix="/ui_translations">
+         <file>translations/GoldenNuggetUI_ru.qm</file>
++        <file>translations/GoldenNuggetUI_zh_CN.qm</file>
+     </qresource>
+ </RCC>
