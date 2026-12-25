@@ -87,6 +87,58 @@ index 35cb66b..45e0ee5 100644
  
      @Slot(int)
      def _activate_popup_entry(self, index: int) -> None:
+diff --git a/src/gui/ios/home.py b/src/gui/ios/home.py
+index 9ee77bb..8311a52 100755
+--- a/src/gui/ios/home.py
++++ b/src/gui/ios/home.py
+@@ -567,7 +567,7 @@ class IOSHomePage(QmlPage):
+         self._mount(self.support_panel, "supportSlot",
+                     height=lambda: self.support_panel._content_height)
+         self.support_panel.contentHeightChanged.connect(self._sync_support_slot)
+-        self.support_panel.title.setText("Developers")
++        self.support_panel.title.setText(_tr("Developers"))
+ 
+         from src.gui.ios.restore_progress import RestoreProgressCard
+         self.progress_card = RestoreProgressCard(self, compact=True, engine=engine)
+@@ -656,7 +656,7 @@ class IOSHomePage(QmlPage):
+ 
+     def configure_experience(self):
+         """The liquid layout this page is always shown in."""
+-        self.item.setProperty("applyText", "Apply Changes")
++        self.item.setProperty("applyText", _tr("Apply Changes"))
+         self.item.setProperty("restoreVisible", True)
+         self.catalog_card.setMinimumHeight(58)
+         self.mobile_row.show()
+diff --git a/src/gui/ios/tweaks_qml.py b/src/gui/ios/tweaks_qml.py
+index 8242489..45714ec 100644
+--- a/src/gui/ios/tweaks_qml.py
++++ b/src/gui/ios/tweaks_qml.py
+@@ -322,14 +322,14 @@ class QmlTweaksContent(QmlPage):
+             row.editable = True
+             return
+         if isinstance(tweak, TriStateBooleanPlistTweak):
+-            row.value = "Disabled" if tweak.state is False else "Enabled"
++            row.value = _tr("Disabled") if tweak.state is False else _tr("Enabled")
+             row.editable = True
+             return
+         if spec is None:
+             return
+         if spec.kind == Kind.TEXT:
+             value = tweak.value
+-            row.value = "Not set" if value is None else (str(value) or "Empty")
++            row.value = _tr("Not set") if value is None else (str(value) or _tr("Empty"))
+         elif spec.kind == Kind.NUMBER:
+             value = tweak.value
+             if value is None:
+@@ -389,7 +389,7 @@ class QmlTweaksContent(QmlPage):
+         if spec is not None and spec.unavailable_reason:
+             row.enabled = row.checked
+         if isinstance(tweak, TriStateBooleanPlistTweak):
+-            row.value = "Disabled" if tweak.state is False else "Enabled"
++            row.value = _tr("Disabled") if tweak.state is False else _tr("Enabled")
+         self.model.refresh_row(row)
+         self._refresh_counts()
+ 
 diff --git a/src/gui/qml/control_list.qml b/src/gui/qml/control_list.qml
 index a4baf38..eefdfa8 100644
 --- a/src/gui/qml/control_list.qml
@@ -145,6 +197,25 @@ index 615cb8c..5b6baed 100644
                  iconPath: ":/icon/gear.svg"
                  onActivated: root.settingsRequested()
              }
+diff --git a/src/gui/qml/home.qml b/src/gui/qml/home.qml
+index 325a290..84771e0 100644
+--- a/src/gui/qml/home.qml
++++ b/src/gui/qml/home.qml
+@@ -13,11 +13,11 @@ Rectangle {
+ 
+     property int topInset: 0
+     property int bottomInset: 96
+-    property string applyText: "Apply Changes"
+-    property string restoreText: "Restore Changes"
++    property string applyText: qsTr("Apply Changes")
++    property string restoreText: qsTr("Restore Changes")
+     property bool restoreVisible: false
+     property bool operationStatusVisible: false
+-    property string operationStatusText: "Restore Status"
++    property string operationStatusText: qsTr("Restore Status")
+     property string connectionText: ""
+     property bool connectionVisible: false
+     property string processStatusText: ""
 diff --git a/src/gui/qml/nav_bar.qml b/src/gui/qml/nav_bar.qml
 index ce67001..e0e5b75 100644
 --- a/src/gui/qml/nav_bar.qml

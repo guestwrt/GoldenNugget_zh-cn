@@ -9065,6 +9065,26 @@ zsign — 用证书、密钥和描述文件手动签名。
         <message>
             <source>iPhone or iPad · USB connection</source>
             <translation>iPhone 或 iPad · USB 连接</translation>
+        </message>
+        <message>
+            <source>Other System Options</source>
+            <translation>其他系统选项</translation>
+        </message>
+        <message>
+            <source>Other Internal Options</source>
+            <translation>其他内部选项</translation>
+        </message>
+        <message>
+            <source>PosterKit Archives</source>
+            <translation>PosterKit 归档</translation>
+        </message>
+        <message>
+            <source>Wallpaper Feature Flags</source>
+            <translation>壁纸功能开关</translation>
+        </message>
+        <message>
+            <source>Wallpaper Dictionaries</source>
+            <translation>壁纸字典</translation>
         </message></context>
     <context>
         <name>ApplyPreview</name>
@@ -13266,6 +13286,21 @@ Use at your own risk!</source>
         <message>
             <source>NEW</source>
             <translation>新</translation>
+        </message>
+    </context>
+    <context>
+        <name>home</name>
+        <message>
+            <source>Apply Changes</source>
+            <translation>应用更改</translation>
+        </message>
+        <message>
+            <source>Restore Changes</source>
+            <translation>还原更改</translation>
+        </message>
+        <message>
+            <source>Restore Status</source>
+            <translation>恢复状态</translation>
         </message>
     </context>
 </TS>
