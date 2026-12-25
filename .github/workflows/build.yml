@@ -21,10 +21,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout patch project (this repo)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Checkout upstream GoldenNugget
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: GoldensHQ/GoldenNugget
           ref: ${{ inputs.upstream_ref }}
@@ -55,7 +55,7 @@ jobs:
           ( cd app/src/qt && "$SCRIPTS/pyside6-rcc.exe" --binary --compress-algo zlib resources.qrc -o resources.rcc )
 
       - name: Setup Python via uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v7
         with:
           cache-dependency-glob: app/requirements*.txt
 
@@ -86,7 +86,7 @@ jobs:
         working-directory: app
         run: echo "sha=$(git rev-parse HEAD:src/simpleidevice)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         id: sid-cache
         with:
           path: app/idevice
@@ -125,7 +125,7 @@ jobs:
           Write-Host "Chinese catalog bundled at $($qm.FullName)"
 
       - name: Upload Windows artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: GoldenNugget_Windows_zh-CN
           path: app/dist/GoldenNugget
