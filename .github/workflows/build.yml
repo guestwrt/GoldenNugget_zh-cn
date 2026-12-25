@@ -49,9 +49,10 @@ jobs:
         shell: bash
         run: |
           cp translations/GoldenNuggetUI_zh_CN.ts app/src/qt/translations/
-          PYDIR="$(python -c 'import PySide6,os;print(os.path.dirname(PySide6.__file__))')/scripts"
-          "$PYDIR/pyside6-lrelease.exe" app/src/qt/translations/GoldenNuggetUI_zh_CN.ts -qm app/src/qt/translations/GoldenNuggetUI_zh_CN.qm
-          ( cd app/src/qt && "$PYDIR/pyside6-rcc.exe" --binary --compress-algo zlib resources.qrc -o resources.rcc )
+          SCRIPTS="$(python -c 'import sysconfig;print(sysconfig.get_path("scripts"))')"
+          echo "tool scripts dir: $SCRIPTS"
+          "$SCRIPTS/pyside6-lrelease.exe" app/src/qt/translations/GoldenNuggetUI_zh_CN.ts -qm app/src/qt/translations/GoldenNuggetUI_zh_CN.qm
+          ( cd app/src/qt && "$SCRIPTS/pyside6-rcc.exe" --binary --compress-algo zlib resources.qrc -o resources.rcc )
 
       - name: Setup Python via uv
         uses: astral-sh/setup-uv@v5
