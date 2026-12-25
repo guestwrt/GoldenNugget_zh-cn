@@ -1,5 +1,5 @@
 diff --git a/src/gui/dock.py b/src/gui/dock.py
-index 35cb66b9..45e0ee55 100644
+index 35cb66b..45e0ee5 100644
 --- a/src/gui/dock.py
 +++ b/src/gui/dock.py
 @@ -10,7 +10,7 @@ from __future__ import annotations
@@ -87,8 +87,21 @@ index 35cb66b9..45e0ee55 100644
  
      @Slot(int)
      def _activate_popup_entry(self, index: int) -> None:
+diff --git a/src/gui/qml/control_list.qml b/src/gui/qml/control_list.qml
+index a4baf38..eefdfa8 100644
+--- a/src/gui/qml/control_list.qml
++++ b/src/gui/qml/control_list.qml
+@@ -267,7 +267,7 @@ Item {
+                                 Text {
+                                     id: newText
+                                     anchors.centerIn: parent
+-                                    text: "NEW"
++                                    text: qsTr("NEW")
+                                     color: "#ffffff"
+                                     font.pixelSize: 9
+                                     font.bold: true
 diff --git a/src/gui/qml/dock.qml b/src/gui/qml/dock.qml
-index 615cb8cc..5b6baed5 100644
+index 615cb8c..5b6baed 100644
 --- a/src/gui/qml/dock.qml
 +++ b/src/gui/qml/dock.qml
 @@ -18,7 +18,7 @@ Item {
@@ -132,8 +145,47 @@ index 615cb8cc..5b6baed5 100644
                  iconPath: ":/icon/gear.svg"
                  onActivated: root.settingsRequested()
              }
+diff --git a/src/gui/qml/nav_bar.qml b/src/gui/qml/nav_bar.qml
+index ce67001..e0e5b75 100644
+--- a/src/gui/qml/nav_bar.qml
++++ b/src/gui/qml/nav_bar.qml
+@@ -86,7 +86,7 @@ Rectangle {
+                             }
+ 
+                             Text {
+-                                text: "Back"
++                                text: qsTr("Back")
+                                 color: themePalette.text
+                                 font.pixelSize: 15
+                                 font.weight: Font.DemiBold
+diff --git a/src/gui/qml/new_badge.qml b/src/gui/qml/new_badge.qml
+index 7e0d990..b6bb00b 100644
+--- a/src/gui/qml/new_badge.qml
++++ b/src/gui/qml/new_badge.qml
+@@ -9,7 +9,7 @@ Rectangle {
+ 
+     Text {
+         anchors.centerIn: parent
+-        text: "NEW"
++        text: qsTr("NEW")
+         color: "white"
+         font.pixelSize: 10
+         font.weight: Font.Bold
+diff --git a/src/gui/qml/tweak_list.qml b/src/gui/qml/tweak_list.qml
+index ad89e3d..64749db 100644
+--- a/src/gui/qml/tweak_list.qml
++++ b/src/gui/qml/tweak_list.qml
+@@ -307,7 +307,7 @@ Item {
+                                 Text {
+                                     id: newText
+                                     anchors.centerIn: parent
+-                                    text: "NEW"
++                                    text: qsTr("NEW")
+                                     color: "#ffffff"
+                                     font.pixelSize: 9
+                                     font.bold: true
 diff --git a/src/qt/resources.qrc b/src/qt/resources.qrc
-index 31e72c46..92acdb3b 100755
+index 31e72c4..92acdb3 100755
 --- a/src/qt/resources.qrc
 +++ b/src/qt/resources.qrc
 @@ -111,5 +111,6 @@

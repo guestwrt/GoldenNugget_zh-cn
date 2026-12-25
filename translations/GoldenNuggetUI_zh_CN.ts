@@ -13240,4 +13240,32 @@ Use at your own risk!</source>
             <translation>搜索壁纸…</translation>
         </message>
     </context>
+    <context>
+        <name>nav_bar</name>
+        <message>
+            <source>Back</source>
+            <translation>返回</translation>
+        </message>
+    </context>
+    <context>
+        <name>control_list</name>
+        <message>
+            <source>NEW</source>
+            <translation>新</translation>
+        </message>
+    </context>
+    <context>
+        <name>new_badge</name>
+        <message>
+            <source>NEW</source>
+            <translation>新</translation>
+        </message>
+    </context>
+    <context>
+        <name>tweak_list</name>
+        <message>
+            <source>NEW</source>
+            <translation>新</translation>
+        </message>
+    </context>
 </TS>
